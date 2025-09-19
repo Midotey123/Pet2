@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pet2.Domain\Pet2.Domain.csproj" />
+    <ProjectReference Include="..\Pet2.UseCase\Pet2.UseCase.csproj" />
+  </ItemGroup>
+
+</Project>

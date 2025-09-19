@@ -6,4 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Pet2.Infrastructure\Pet2.Infrastructure.csproj" />
+    <ProjectReference Include="..\Pet2.UseCase\Pet2.UseCase.csproj" />
+  </ItemGroup>
+
 </Project>
