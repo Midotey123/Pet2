@@ -1,3 +1,4 @@
+using Pet2.Handlers;
 using Pet2.Infrastructure.Data.Postgresql;
 using Pet2.UseCase.Abstractions.Behaviors;
 using Pet2.UseCase.Abstractions.Messaging;
@@ -92,7 +93,10 @@ namespace Pet2
 
 
             var builder = WebApplication.CreateBuilder(args);
-
+            builder.Services.AddControllers();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Host.UseSerilog((context, configuration) =>
                 configuration.ReadFrom.Configuration(context.Configuration));
             builder.Services.AddDbContext<AppWriteDbContext>();
@@ -109,15 +113,18 @@ namespace Pet2
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
 
-            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
-            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+            //builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
 
-            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
-            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
-            builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
+            //builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
+            //builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
             var app = builder.Build();
-            app.UseSerilogRequestLogging();
+            app.MapControllers();
+            app.UseSwagger();
+            app.UseSwaggerUI();
+            app.UseExceptionHandler(_ => { });
 
 
             app.Run();

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Pet2.Domain.Models;
 using Pet2.Infrastructure.Data.Postgresql.Configurations;
 using System;
@@ -13,19 +14,24 @@ namespace Pet2.Infrastructure.Data.Postgresql
     public class AppWriteDbContext : DbContext
     {
         private readonly IConfiguration configuration;
+        private readonly ILoggerFactory loggerFactory;
         public DbSet<User> Users { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<Company> Companies { get; set; }
         public DbSet<Order> Orders { get; set; }
         //public DbSet<Role> Roles { get; set; }
         //public DbSet<Permission> Permissions { get; set; }
-        public AppWriteDbContext(IConfiguration configuration)
+        public AppWriteDbContext(IConfiguration configuration, ILoggerFactory loggerFactory)
         {
             this.configuration = configuration;
+            this.loggerFactory = loggerFactory;
         }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseNpgsql(configuration.GetConnectionString("Postgresql"));
+            optionsBuilder
+                ///TODO: проверить потом, норм работает или нет.
+                .UseLoggerFactory(loggerFactory)
+                .UseNpgsql(configuration.GetConnectionString("Postgresql"));
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
