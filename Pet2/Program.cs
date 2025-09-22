@@ -1,4 +1,7 @@
 using Pet2.Infrastructure.Data.Postgresql;
+using Pet2.UseCase.Abstractions.Behaviors;
+using Pet2.UseCase.Abstractions.Messaging;
+using Serilog;
 
 namespace Pet2
 {
@@ -26,7 +29,7 @@ namespace Pet2
             //-Изменять характеристики товара(название, фирму, описание, цену т.д.), а также возможность убрать в товаре возможность заказа;
             //-...;
 
-            ///UseCases scenarios:
+            ///UseCases scenarios(по ролям, модули отдельно):
             //  -Пользователь:
             //-Регистрация -> проверка уникальности почты и логина:include -> проверка почты по смс:include; -p.
             //-Авторизация -> проверка данных:include; -... .
@@ -82,6 +85,7 @@ namespace Pet2
             //-Аутентификация и авторизация - jwt, роли и права, токены;
             //-Система уведомлений о состоянии заказов на почту - сторонний сервис, фоновые сервисы;
             //-Постоянная работа на удаленном сервере - деплой, ... ;
+            //-Логгирование работы юзкейсов в консоли и исключений в файл - serilog;
             //-...;
 
 
@@ -89,11 +93,31 @@ namespace Pet2
 
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Host.UseSerilog((context, configuration) =>
+                configuration.ReadFrom.Configuration(context.Configuration));
             builder.Services.AddDbContext<AppWriteDbContext>();
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
-            
-            var app = builder.Build();
+            builder.Services.Scan(scan =>
+                scan.FromAssembliesOf(typeof(IQueryHandler<,>))
+                .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime());
 
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
+            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
+            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
+
+            var app = builder.Build();
+            app.UseSerilogRequestLogging();
 
 
             app.Run();
