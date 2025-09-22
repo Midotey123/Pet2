@@ -10,6 +10,7 @@ namespace Pet2.Domain.Enums
     {
         Registered = 1,
         InDelivery = 2,
-        Done = 3
+        Done = 3,
+        Cancelled = 4
     }
 }

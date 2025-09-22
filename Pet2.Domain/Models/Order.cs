@@ -10,7 +10,6 @@ namespace Pet2.Domain.Models
     public class Order
     {
         public int Id { get; private set; }
-        public string Email { get; private set; }
         public DateTime DateOfCreation { get; private set; }
         public DateTime DateOfConclusion { get; private set; }
         public OrderStatus Status { get; private set; }

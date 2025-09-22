@@ -11,7 +11,7 @@ namespace Pet2.Domain.Models
         public int Id { get; private set; }
         public string Title { get; private set; }
         private Company() { }
-
+        
 
     }
 }
