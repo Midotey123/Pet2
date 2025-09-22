@@ -1,3 +1,5 @@
+using Pet2.Infrastructure.Data.Postgresql;
+
 namespace Pet2
 {
     public class Program
@@ -50,6 +52,7 @@ namespace Pet2
             //Товар(название, цена, компания, размер);
             //Фирма(имя);
             //Заказ(дата и время оформления, дата и время окончания, товары, статус выполнения);
+            //Статус выполнения заказа(enum: оформлен, доставка, готов);
 
             ///Взаимодействия сущностей:
             //Пользователь(заказы);
@@ -84,7 +87,12 @@ namespace Pet2
 
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddDbContext<AppWriteDbContext>();
+            builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
+            
             var app = builder.Build();
+
+
 
             app.Run();
         }

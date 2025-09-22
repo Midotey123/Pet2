@@ -12,6 +12,11 @@ namespace Pet2.Domain.Models
         public string Email { get; private set; }
         public string Username { get; private set; }
         public string PasswordHash { get; private set; }
+        private User() { }
+        //private User()
+        //{
+            
+        //}
 
     }
 }
