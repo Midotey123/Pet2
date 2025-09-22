@@ -1,11 +1,21 @@
+using FluentValidation;
+using Pet2.Handlers;
+using Pet2.Infrastructure.Data.Postgresql;
+using Pet2.Infrastructure.Data.Postgresql.Reps;
+using Pet2.UseCase.Abstractions.Behaviors;
+using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Users.Reps;
+using Pet2.UseCase.Users.Validators;
+using Serilog;
+
 namespace Pet2
 {
     public class Program
     {
         public static void Main(string[] args)
         {
-            ///TODO: сделать бекенд сторону простого интернет-магаза перчаток боксерских с авторизацией(по почте), ролями(пользователь, админ), возможностью заказа, и задеплоить,
-            ///системой нотификации по почте.
+            ///TODO: сделать бекенд сторону простого интернет-магаза перчаток боксерских с авторизацией(по почте),
+            ///ролями(пользователь, админ), возможностью заказа, и задеплоить, системой нотификации по почте.
 
 
             ///Тема проекта - интернет-магазин боксерских перчаток.
@@ -24,9 +34,11 @@ namespace Pet2
             //-Изменять характеристики товара(название, фирму, описание, цену т.д.), а также возможность убрать в товаре возможность заказа;
             //-...;
 
-            ///UseCases scenarios:
+            ///UseCases scenarios(по ролям, модули отдельно):
             //  -Пользователь:
-            //-Регистрация и авторизация -> проверка уникальности почты и логина:include -> проверка почты по смс:include; -... .
+            //-Регистрация -> проверка уникальности почты и логина:include -> проверка почты по смс:include; -p.
+            //-Авторизация -> проверка данных:include; -... .
+            //-Изменение логина -> проверка уникальности логина:include; -p.
             //-Просмотр списка товаров; -... .
             //-Просмотр конкретного товара; -... .
             //-Поиск по фильтрам товара по: -... .
@@ -35,21 +47,22 @@ namespace Pet2
             //  -фирме; -... .
             //  -размеру; -... .
             //-Просмотр списка заказов пользователя; -... .
-            //-Заказ товара -> проверка баланса пользователя:include; -... .
-            //-Удаление заказа товара; -... .
+            //-Заказ товаров -> проверка баланса пользователя:include; -p.
+            //-Удаление заказа; -p.
             //  -Админ:
             //-Бан пользователей(удаление аккаунтов и их заказов); -... .
-            //-Добавление новых товаров и компаний/фирм -> проверка уникальности по имени и фирме:include; -... .
-            //-Изменение товаров; -... .
+            //-Добавление новых товаров и компаний/фирм -> проверка уникальности по имени и фирме:include; -p.
+            //-Изменение товаров -> проверка уникальности по имени и фирме:exclude; -p.
 
 
             ///Предметная область - серверная часть интернет-магазина бокс.перчаток.
 
             ///Сущности:
-            //Пользователь(почта, логин, пароль, роль, заказы);
+            //Пользователь(почта, логин, пароль, роль и права, заказы);
             //Товар(название, цена, компания, размер);
             //Фирма(имя);
             //Заказ(дата и время оформления, дата и время окончания, товары, статус выполнения);
+            //Статус выполнения заказа(enum: оформлен, доставка, готов);
 
             ///Взаимодействия сущностей:
             //Пользователь(заказы);
@@ -61,9 +74,9 @@ namespace Pet2
             //-Уникальный логин и почта пользователя;
             //-Проверка почты обязательна при регистрации;
             //-Название товаров уникально для каждой фирмы;
+            //-Название фирмы уникально;
             //-Цена товаров от 50 рублей;
             //-Размер товаров(перчаток) от 4 до 16 унций(каждый 2 унция);
-            //-Название фирмы уникально;
             //-Статус заказа меняется раз в xxx минут;
             //-... .
 
@@ -77,14 +90,48 @@ namespace Pet2
             //-Аутентификация и авторизация - jwt, роли и права, токены;
             //-Система уведомлений о состоянии заказов на почту - сторонний сервис, фоновые сервисы;
             //-Постоянная работа на удаленном сервере - деплой, ... ;
+            //-Логгирование работы юзкейсов в консоли и исключений в файл - serilog;
+            //-Формат почты у пользователя верный;
             //-...;
 
 
 
 
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddControllers();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Host.UseSerilog((context, configuration) =>
+                configuration.ReadFrom.Configuration(context.Configuration));
+            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserCommandValidator>();
+            builder.Services.AddDbContext<AppWriteDbContext>();
+            builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
+            builder.Services.AddScoped<IUserRep, UserRep>();
+            //builder.Services.AddScoped<>();
+            builder.Services.Scan(scan =>
+                scan.FromAssembliesOf(typeof(IQueryHandler<,>))
+                .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime());
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
+            //builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
             var app = builder.Build();
+            app.MapControllers();
+            app.UseSwagger();
+            app.UseSwaggerUI();
+            app.UseExceptionHandler(_ => { });
+
 
             app.Run();
         }
