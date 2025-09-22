@@ -11,7 +11,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Users\" />
+    <Folder Include="Orders\Commands\" />
+    <Folder Include="Orders\DTOs\" />
+    <Folder Include="Orders\Queries\" />
+    <Folder Include="Orders\Reps\" />
+    <Folder Include="Orders\Validators\" />
+    <Folder Include="Products\Commands\" />
+    <Folder Include="Products\DTOs\" />
+    <Folder Include="Products\Queries\" />
+    <Folder Include="Products\Reps\" />
+    <Folder Include="Products\Validators\" />
+    <Folder Include="Users\Queries\" />
+    <Folder Include="Users\DTOs\" />
   </ItemGroup>
 
   <ItemGroup>

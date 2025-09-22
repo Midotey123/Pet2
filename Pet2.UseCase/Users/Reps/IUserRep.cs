@@ -1,0 +1,17 @@
+﻿using Pet2.Domain.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Pet2.UseCase.Users.Reps
+{
+    public interface IUserRep
+    {
+        Task<bool> Add(User user, CancellationToken token = default);
+        Task<bool> Update(User user, CancellationToken token = default);
+        int Save();
+        Task<bool> IsUserUnique(string email, string username, CancellationToken token = default);
+    }
+}

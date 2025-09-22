@@ -11,7 +11,7 @@ namespace Pet2.Handlers
         }
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            logger.LogError($"Exception!", exception);
+            logger.LogError($"Exception! {exception}");
             await httpContext.Response.WriteAsync($"Exception! {exception.Message}");
             return true;
         }

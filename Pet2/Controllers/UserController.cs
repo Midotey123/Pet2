@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Users.Commands;
 
 namespace Pet2.Controllers
 {
@@ -6,11 +8,22 @@ namespace Pet2.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        [HttpGet]
+        [HttpGet("TEST")]
         public async Task<IActionResult> Test()
         {
             throw new Exception("NIGGER");
             return Ok();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Register(
+            [FromBody]RegisterUserCommand command,
+            [FromServices]ICommandHandler<RegisterUserCommand> handler,
+            CancellationToken token)
+        {
+            var registerResult = await handler.Handle(command, token);
+            if (!registerResult.IsSuccess)
+                return BadRequest(registerResult.Error);
+            return Created();
         }
     } 
 }

@@ -25,6 +25,8 @@ namespace Pet2.Domain.Models
         {
             if (string.IsNullOrWhiteSpace(email))
                 return Result<User>.Failure("Email is null or empty!");
+            //if(email)  ///TODO: here.
+            //    return Result<User>.Failure("Email invalid format!");
             if (string.IsNullOrWhiteSpace(username))
                 return Result<User>.Failure("Username is null or empty!");
             if (string.IsNullOrWhiteSpace(passwordHash))

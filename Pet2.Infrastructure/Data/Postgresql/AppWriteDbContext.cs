@@ -29,7 +29,6 @@ namespace Pet2.Infrastructure.Data.Postgresql
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder
-                ///TODO: проверить потом, норм работает или нет.
                 .UseLoggerFactory(loggerFactory)
                 .UseNpgsql(configuration.GetConnectionString("Postgresql"));
         }

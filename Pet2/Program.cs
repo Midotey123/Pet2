@@ -1,7 +1,11 @@
+using FluentValidation;
 using Pet2.Handlers;
 using Pet2.Infrastructure.Data.Postgresql;
+using Pet2.Infrastructure.Data.Postgresql.Reps;
 using Pet2.UseCase.Abstractions.Behaviors;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Users.Reps;
+using Pet2.UseCase.Users.Validators;
 using Serilog;
 
 namespace Pet2
@@ -87,6 +91,7 @@ namespace Pet2
             //-Система уведомлений о состоянии заказов на почту - сторонний сервис, фоновые сервисы;
             //-Постоянная работа на удаленном сервере - деплой, ... ;
             //-Логгирование работы юзкейсов в консоли и исключений в файл - serilog;
+            //-Формат почты у пользователя верный;
             //-...;
 
 
@@ -99,8 +104,11 @@ namespace Pet2
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Host.UseSerilog((context, configuration) =>
                 configuration.ReadFrom.Configuration(context.Configuration));
+            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserCommandValidator>();
             builder.Services.AddDbContext<AppWriteDbContext>();
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
+            builder.Services.AddScoped<IUserRep, UserRep>();
+            //builder.Services.AddScoped<>();
             builder.Services.Scan(scan =>
                 scan.FromAssembliesOf(typeof(IQueryHandler<,>))
                 .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)
@@ -112,11 +120,9 @@ namespace Pet2
                 .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<>)), publicOnly: false)
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
-
-            //builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
             //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
-
-            //builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
             //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
             //builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
