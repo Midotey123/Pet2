@@ -30,6 +30,17 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
             var id = context.Orders.Entry(order).Property(e => e.Id).CurrentValue;
             return id;
         }
+        public async Task<bool> Delete(Order order, CancellationToken token)
+        {
+            if (order == null)
+                return false;
+            if (!await context.Orders
+                .Where(u => u.Id == order.Id)
+                .AnyAsync(token))
+                return false;
+            context.Orders.Remove(order);
+            return true;
+        }
         public int Save()
         {
             return context.SaveChanges();

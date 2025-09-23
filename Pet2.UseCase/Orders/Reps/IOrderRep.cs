@@ -11,6 +11,7 @@ namespace Pet2.UseCase.Orders.Reps
     {
         Task<Order> GetById(int id, CancellationToken token = default);
         Task<int> Add(Order order, CancellationToken token = default);
+        Task<bool> Delete(Order order, CancellationToken token);
         int Save();
     }
 }

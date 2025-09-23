@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Pet2.UseCase.Orders.Commands
+namespace Pet2.UseCase.Orders.Commands.CreateOrderCommand
 {
     public class CreateOrderCommand : ICommand
     {

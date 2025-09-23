@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Pet2.UseCase.Orders.Commands;
+using Pet2.UseCase.Orders.Commands.CreateOrderCommand;
 using System;
 using System.Collections.Generic;
 using System.Linq;
