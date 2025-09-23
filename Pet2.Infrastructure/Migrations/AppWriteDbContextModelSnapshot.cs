@@ -22,21 +22,6 @@ namespace Pet2.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("OrderProduct", b =>
-                {
-                    b.Property<int>("OrderId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("OrderId", "ProductId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("OrderProduct");
-                });
-
             modelBuilder.Entity("Pet2.Domain.Models.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -65,7 +50,7 @@ namespace Pet2.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DateOfConclusion")
+                    b.Property<DateTime?>("DateOfConclusion")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("DateOfCreation")
@@ -82,6 +67,21 @@ namespace Pet2.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("Pet2.Domain.Models.OrderProduct", b =>
+                {
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("OrderId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderProduct");
                 });
 
             modelBuilder.Entity("Pet2.Domain.Models.Product", b =>
@@ -162,7 +162,16 @@ namespace Pet2.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("OrderProduct", b =>
+            modelBuilder.Entity("Pet2.Domain.Models.Order", b =>
+                {
+                    b.HasOne("Pet2.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Pet2.Domain.Models.OrderProduct", b =>
                 {
                     b.HasOne("Pet2.Domain.Models.Order", null)
                         .WithMany()
@@ -173,15 +182,6 @@ namespace Pet2.Infrastructure.Migrations
                     b.HasOne("Pet2.Domain.Models.Product", null)
                         .WithMany()
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Pet2.Domain.Models.Order", b =>
-                {
-                    b.HasOne("Pet2.Domain.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
