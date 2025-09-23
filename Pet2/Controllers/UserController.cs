@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Users.Commands;
+using Pet2.UseCase.Users.Commands.BanUserCommand;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
 namespace Pet2.Controllers
@@ -32,9 +33,20 @@ namespace Pet2.Controllers
             [FromServices]ICommandHandler<UpdateUserUsernameCommand> handler,
             CancellationToken token)
         {
-            var registerResult = await handler.Handle(command, token);
-            if (!registerResult.IsSuccess)
-                return BadRequest(registerResult.Error);
+            var updateResult = await handler.Handle(command, token);
+            if (!updateResult.IsSuccess)
+                return BadRequest(updateResult.Error);
+            return NoContent();
+        }
+        [HttpDelete("Ban")]
+        public async Task<IActionResult> Ban(
+            [FromBody]BanUserCommand command,
+            [FromServices]ICommandHandler<BanUserCommand> handler,
+            CancellationToken token)
+        {
+            var banResult = await handler.Handle(command, token);
+            if (!banResult.IsSuccess)
+                return BadRequest(banResult.Error);
             return NoContent();
         }
         

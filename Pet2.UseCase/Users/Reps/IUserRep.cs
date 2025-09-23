@@ -12,6 +12,7 @@ namespace Pet2.UseCase.Users.Reps
         Task<User> GetById(int id, CancellationToken token = default);
         Task<bool> Add(User user, CancellationToken token = default);
         Task<bool> Update(User user, CancellationToken token = default);
+        Task<bool> Delete(User user, CancellationToken token);
         int Save();
         Task<bool> IsUserUnique(string email, string username, CancellationToken token = default);
         Task<bool> IsUsernameUnique(string username, CancellationToken token = default);

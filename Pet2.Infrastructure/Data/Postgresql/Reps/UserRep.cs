@@ -41,6 +41,17 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
             context.Users.Update(user);
             return true;
         }
+        public async Task<bool> Delete(User user, CancellationToken token)
+        {
+            if (user == null)
+                return false;
+            if (!await context.Users
+                .Where(u => u.Id == user.Id)
+                .AnyAsync(token))
+                return false;
+            context.Users.Remove(user);
+            return true;
+        }
         public int Save()
         {
             return context.SaveChanges();
