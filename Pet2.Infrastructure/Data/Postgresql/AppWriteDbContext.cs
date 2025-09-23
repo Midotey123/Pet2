@@ -19,6 +19,7 @@ namespace Pet2.Infrastructure.Data.Postgresql
         public DbSet<Product> Products { get; set; }
         public DbSet<Company> Companies { get; set; }
         public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderProduct> OrderProduct { get; set; }
         //public DbSet<Role> Roles { get; set; }
         //public DbSet<Permission> Permissions { get; set; }
         public AppWriteDbContext(IConfiguration configuration, ILoggerFactory loggerFactory)
@@ -38,6 +39,7 @@ namespace Pet2.Infrastructure.Data.Postgresql
             modelBuilder.ApplyConfiguration(new CompanyConfiguration());
             modelBuilder.ApplyConfiguration(new OrderConfiguration());
             modelBuilder.ApplyConfiguration(new ProductConfiguration());
+            modelBuilder.ApplyConfiguration(new OrderProductConfiguration());
         }
     }
 }

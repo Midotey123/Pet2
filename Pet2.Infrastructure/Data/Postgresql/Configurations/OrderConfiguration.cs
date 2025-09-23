@@ -15,7 +15,10 @@ namespace Pet2.Infrastructure.Data.Postgresql.Configurations
         {
             builder
                 .HasMany<Product>()
-                .WithMany();
+                .WithMany()
+                .UsingEntity<OrderProduct>(
+                r => r.HasOne<Product>().WithMany().HasForeignKey(oP => oP.ProductId).IsRequired(),
+                l => l.HasOne<Order>().WithMany().HasForeignKey(oP => oP.OrderId).IsRequired());
         }
     }
 }
