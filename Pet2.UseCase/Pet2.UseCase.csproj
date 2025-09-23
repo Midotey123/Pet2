@@ -17,9 +17,6 @@
     <Folder Include="Companies\DTOs\" />
     <Folder Include="Companies\Queries\" />
     <Folder Include="Companies\QueryReps\" />
-    <Folder Include="Products\DTOs\" />
-    <Folder Include="Products\Queries\" />
-    <Folder Include="Products\QueryReps\" />
     <Folder Include="Users\Queries\" />
     <Folder Include="Users\DTOs\" />
     <Folder Include="Users\QueryReps\" />

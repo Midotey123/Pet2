@@ -25,8 +25,4 @@
     <ProjectReference Include="..\Pet2.UseCase\Pet2.UseCase.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Data\Postgresql\QueryReps\" />
-  </ItemGroup>
-
 </Project>

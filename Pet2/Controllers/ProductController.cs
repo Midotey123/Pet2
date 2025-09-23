@@ -6,6 +6,8 @@ using Pet2.UseCase.Orders.Commands.DeleteOrderCommand;
 using Pet2.UseCase.Products.Commands.CreateProductCommand;
 using Pet2.UseCase.Products.Commands.DeleteProductCommand;
 using Pet2.UseCase.Products.Commands.UpdateProductCommand;
+using Pet2.UseCase.Products.DTOs;
+using Pet2.UseCase.Products.Queries;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
 namespace Pet2.Controllers
@@ -14,6 +16,16 @@ namespace Pet2.Controllers
     [ApiController]
     public class ProductController : ControllerBase
     {
+        [HttpGet("All")]
+        public async Task<IActionResult> CreateCompany(
+            [FromServices] IQueryHandler<GetAllProductsQuery, List<ProductResponse>> handler,
+            CancellationToken token)
+        {
+            var result = await handler.Handle(new GetAllProductsQuery(), token);
+            if (!result.IsSuccess)
+                return BadRequest(result.Error);
+            return Ok(result.Value);
+        }
         [HttpPost("Company")]
         public async Task<IActionResult> CreateCompany(
             [FromBody]CreateCompanyCommand command,
