@@ -10,5 +10,6 @@ namespace Pet2.UseCase.Products.QueryReps
     public interface IProductQueryRep
     {
         Task<List<ProductResponse>> GetAll(CancellationToken token);
+        Task<ProductInfoResponse> GetById(int id, CancellationToken token);
     }
 }

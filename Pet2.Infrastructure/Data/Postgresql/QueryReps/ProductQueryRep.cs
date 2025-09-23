@@ -25,5 +25,25 @@ namespace Pet2.Infrastructure.Data.Postgresql.QueryReps
             var products = await connection.QueryAsync<ProductResponse>(sql);
             return products.ToList();
         }
+        public async Task<ProductInfoResponse> GetById(int id, CancellationToken token)
+        {
+            using var connection = await connectionFactory.CreateConnection(token);
+            ///TODO: привести к companyInfoResponse.
+            const string sql = """
+                select p.*, c."Id" as "Id", c."Title" as "Title" from "Products" p
+                inner join "Companies" c on p."CompanyId" = c."Id"
+                where p."Id" = @Id
+                """;
+            var products = await connection.QueryAsync<ProductInfoResponse, CompanyResponse, ProductInfoResponse>(
+                sql, 
+                (product, company) =>
+                {
+                    product.Company = company;
+                    return product;
+                },
+                new { Id = id }, 
+                splitOn: "Id");
+            return products.Count() > 0 ? products.First() : null;
+        }
     }
 }

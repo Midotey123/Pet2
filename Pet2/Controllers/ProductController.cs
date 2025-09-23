@@ -7,7 +7,8 @@ using Pet2.UseCase.Products.Commands.CreateProductCommand;
 using Pet2.UseCase.Products.Commands.DeleteProductCommand;
 using Pet2.UseCase.Products.Commands.UpdateProductCommand;
 using Pet2.UseCase.Products.DTOs;
-using Pet2.UseCase.Products.Queries;
+using Pet2.UseCase.Products.Queries.GetAllProductsQuery;
+using Pet2.UseCase.Products.Queries.GetProductByIdQuery;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
 namespace Pet2.Controllers
@@ -17,11 +18,22 @@ namespace Pet2.Controllers
     public class ProductController : ControllerBase
     {
         [HttpGet("All")]
-        public async Task<IActionResult> CreateCompany(
+        public async Task<IActionResult> GetAll(
             [FromServices] IQueryHandler<GetAllProductsQuery, List<ProductResponse>> handler,
             CancellationToken token)
         {
             var result = await handler.Handle(new GetAllProductsQuery(), token);
+            if (!result.IsSuccess)
+                return BadRequest(result.Error);
+            return Ok(result.Value);
+        }
+        [HttpGet("ById/{id}")]
+        public async Task<IActionResult> GetById(
+            int id,
+            [FromServices] IQueryHandler<GetProductByIdQuery, ProductInfoResponse> handler,
+            CancellationToken token)
+        {
+            var result = await handler.Handle(new GetProductByIdQuery(id), token);
             if (!result.IsSuccess)
                 return BadRequest(result.Error);
             return Ok(result.Value);

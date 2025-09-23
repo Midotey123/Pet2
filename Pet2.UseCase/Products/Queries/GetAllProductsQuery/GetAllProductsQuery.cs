@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Pet2.UseCase.Products.Queries
+namespace Pet2.UseCase.Products.Queries.GetAllProductsQuery
 {
     public class GetAllProductsQuery : IQuery<List<ProductResponse>>
     {
