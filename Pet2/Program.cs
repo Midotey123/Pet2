@@ -51,7 +51,8 @@ namespace Pet2
             //-Удаление заказа; -p.
             //  -Админ:
             //-Бан пользователей(удаление аккаунтов и их заказов); -... .
-            //-Добавление новых товаров и компаний/фирм -> проверка уникальности по имени и фирме:include; -p.
+            //-Добавление новых товаров -> проверка уникальности по имени и фирме:include; -p.
+            //-Добавление новых компаний/фирм -> проверка уникальности названия:include; -p.
             //-Изменение товаров -> проверка уникальности по имени и фирме:exclude; -p.
 
 
@@ -108,6 +109,7 @@ namespace Pet2
             builder.Services.AddDbContext<AppWriteDbContext>();
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
             builder.Services.AddScoped<IUserRep, UserRep>();
+            //builder.Services.AddScoped<ICompanyRep, CompanyRep>();
             //builder.Services.AddScoped<>();
             builder.Services.Scan(scan =>
                 scan.FromAssembliesOf(typeof(IQueryHandler<,>))
