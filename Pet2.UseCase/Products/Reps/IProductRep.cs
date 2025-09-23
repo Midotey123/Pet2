@@ -11,6 +11,7 @@ namespace Pet2.UseCase.Products.Reps
     {
         Task<Product> GetById(int id, CancellationToken token = default);
         Task<bool> Add(Product product, CancellationToken token = default);
+        Task<bool> Update(Product product, CancellationToken token);
         Task<bool> Delete(Product product, CancellationToken token);
         int Save();
         Task<bool> IsProductUnique(string name, int companyId, CancellationToken token = default);

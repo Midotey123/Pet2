@@ -5,6 +5,8 @@ using Pet2.UseCase.Companies.Commands.DeleteCompanyCommand;
 using Pet2.UseCase.Orders.Commands.DeleteOrderCommand;
 using Pet2.UseCase.Products.Commands.CreateProductCommand;
 using Pet2.UseCase.Products.Commands.DeleteProductCommand;
+using Pet2.UseCase.Products.Commands.UpdateProductCommand;
+using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
 namespace Pet2.Controllers
 {
@@ -33,6 +35,17 @@ namespace Pet2.Controllers
             if (!createResult.IsSuccess)
                 return BadRequest(createResult.Error);
             return Created();
+        }
+        [HttpPut]
+        public async Task<IActionResult> Update(
+            [FromBody] UpdateProductCommand command,
+            [FromServices] ICommandHandler<UpdateProductCommand> handler,
+            CancellationToken token)
+        {
+            var updateResult = await handler.Handle(command, token);
+            if (!updateResult.IsSuccess)
+                return BadRequest(updateResult.Error);
+            return NoContent();
         }
         [HttpDelete("Company")]
         public async Task<IActionResult> DeleteCompany(
