@@ -4,8 +4,10 @@ using Pet2.Infrastructure.Data.Postgresql;
 using Pet2.Infrastructure.Data.Postgresql.Reps;
 using Pet2.UseCase.Abstractions.Behaviors;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Companies.Reps;
 using Pet2.UseCase.Users.Reps;
 using Pet2.UseCase.Users.Validators;
+using Scrutor;
 using Serilog;
 
 namespace Pet2
@@ -50,7 +52,7 @@ namespace Pet2
             //-Заказ товаров -> проверка баланса пользователя:include; -p.
             //-Удаление заказа; -p.
             //  -Админ:
-            //-Бан пользователей(удаление аккаунтов и их заказов); -... .
+            //-Бан пользователей(удаление аккаунтов и их заказов); -p.
             //-Добавление новых товаров -> проверка уникальности по имени и фирме:include; -p.
             //-Добавление новых компаний/фирм -> проверка уникальности названия:include; -p.
             //-Изменение товаров -> проверка уникальности по имени и фирме:exclude; -p.
@@ -108,9 +110,12 @@ namespace Pet2
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserCommandValidator>();
             builder.Services.AddDbContext<AppWriteDbContext>();
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
-            builder.Services.AddScoped<IUserRep, UserRep>();
-            //builder.Services.AddScoped<ICompanyRep, CompanyRep>();
-            //builder.Services.AddScoped<>();
+            builder.Services.Scan(scan => scan
+                .FromAssembliesOf(typeof(UserRep))
+                .AddClasses(classes => classes.Where(type => type.Name.EndsWith("Rep")), publicOnly: false)
+                    .UsingRegistrationStrategy(Scrutor.RegistrationStrategy.Throw)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime());
             builder.Services.Scan(scan =>
                 scan.FromAssembliesOf(typeof(IQueryHandler<,>))
                 .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)

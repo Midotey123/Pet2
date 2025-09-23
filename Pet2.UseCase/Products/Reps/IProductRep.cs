@@ -1,0 +1,17 @@
+﻿using Pet2.Domain.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Pet2.UseCase.Products.Reps
+{
+    public interface IProductRep
+    {
+        Task<Product> GetById(int id, CancellationToken token = default);
+        Task<bool> Add(Product product, CancellationToken token = default);
+        int Save();
+        Task<bool> IsProductUnique(string name, int companyId, CancellationToken token = default);
+    }
+}
