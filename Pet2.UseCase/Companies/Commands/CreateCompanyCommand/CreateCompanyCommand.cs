@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Pet2.UseCase.Companies.Commands
+namespace Pet2.UseCase.Companies.Commands.CreateCompanyCommand
 {
     public class CreateCompanyCommand : ICommand
     {

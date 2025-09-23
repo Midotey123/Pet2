@@ -11,6 +11,7 @@ namespace Pet2.UseCase.Companies.Reps
     {
         Task<Company> GetById(int id, CancellationToken token = default);
         Task<bool> Add(Company company, CancellationToken token = default);
+        Task<bool> Delete(Company company, CancellationToken token);
         int Save();
         Task<bool> IsTitleUnique(string title, CancellationToken token = default);
     }

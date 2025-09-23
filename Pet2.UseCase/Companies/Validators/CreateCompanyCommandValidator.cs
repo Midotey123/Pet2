@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Pet2.UseCase.Companies.Commands;
+using Pet2.UseCase.Companies.Commands.CreateCompanyCommand;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Pet2.UseCase.Abstractions.Messaging;
-using Pet2.UseCase.Companies.Commands;
+using Pet2.UseCase.Companies.Commands.CreateCompanyCommand;
+using Pet2.UseCase.Companies.Commands.DeleteCompanyCommand;
+using Pet2.UseCase.Orders.Commands.DeleteOrderCommand;
 using Pet2.UseCase.Products.Commands;
 
 namespace Pet2.Controllers
@@ -30,6 +32,17 @@ namespace Pet2.Controllers
             if (!createResult.IsSuccess)
                 return BadRequest(createResult.Error);
             return Created();
+        }
+        [HttpDelete("Company")]
+        public async Task<IActionResult> DeleteCompany(
+            [FromBody] DeleteCompanyCommand command,
+            [FromServices] ICommandHandler<DeleteCompanyCommand> handler,
+            CancellationToken token)
+        {
+            var deleteResult = await handler.Handle(command, token);
+            if (!deleteResult.IsSuccess)
+                return BadRequest(deleteResult.Error);
+            return NoContent();
         }
 
     }
