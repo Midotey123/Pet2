@@ -14,7 +14,8 @@ namespace Pet2.UseCase.Users.Validators
         {
             RuleFor(c => c.Email)
                 .NotNull().WithMessage("Email is null!")
-                .NotEmpty().WithMessage("Email is empty!");
+                .NotEmpty().WithMessage("Email is empty!")
+                .EmailAddress().WithMessage("Invalid email format!");
             RuleFor(c => c.Username)
                 .NotNull().WithMessage("Username is null!")
                 .NotEmpty().WithMessage("Username is empty!");

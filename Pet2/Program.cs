@@ -132,7 +132,6 @@ namespace Pet2
             app.UseSwaggerUI();
             app.UseExceptionHandler(_ => { });
 
-
             app.Run();
         }
     }

@@ -16,7 +16,13 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
         {
             this.context = context;
         }
-
+        public Task<User> GetById(int id, CancellationToken token = default)
+        {
+            return context.Users
+                //.AsNoTracking()
+                .Where(u => u.Id == id)
+                .FirstOrDefaultAsync(token);
+        }
         public async Task<bool> Add(User user, CancellationToken token = default)
         {
             if (user == null)
@@ -28,7 +34,7 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
         {
             if (user == null)
                 return false;
-            if(await context.Users
+            if(!await context.Users
                 .Where(u => u.Id == user.Id)
                 .AnyAsync(token))
                 return false;
@@ -43,6 +49,12 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
         {
             return !await context.Users
                 .Where(u => u.Email.ToLower() == email.ToLower() || u.Username.ToLower() == username.ToLower())
+                .AnyAsync(token);
+        }
+        public async Task<bool> IsUsernameUnique(string username, CancellationToken token = default)
+        {
+            return !await context.Users
+                .Where(u => u.Username.ToLower() == username.ToLower())
                 .AnyAsync(token);
         }
     }
