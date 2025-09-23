@@ -3,7 +3,8 @@ using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Companies.Commands.CreateCompanyCommand;
 using Pet2.UseCase.Companies.Commands.DeleteCompanyCommand;
 using Pet2.UseCase.Orders.Commands.DeleteOrderCommand;
-using Pet2.UseCase.Products.Commands;
+using Pet2.UseCase.Products.Commands.CreateProductCommand;
+using Pet2.UseCase.Products.Commands.DeleteProductCommand;
 
 namespace Pet2.Controllers
 {
@@ -37,6 +38,17 @@ namespace Pet2.Controllers
         public async Task<IActionResult> DeleteCompany(
             [FromBody] DeleteCompanyCommand command,
             [FromServices] ICommandHandler<DeleteCompanyCommand> handler,
+            CancellationToken token)
+        {
+            var deleteResult = await handler.Handle(command, token);
+            if (!deleteResult.IsSuccess)
+                return BadRequest(deleteResult.Error);
+            return NoContent();
+        }
+        [HttpDelete]
+        public async Task<IActionResult> Delete(
+            [FromBody] DeleteProductCommand command,
+            [FromServices] ICommandHandler<DeleteProductCommand> handler,
             CancellationToken token)
         {
             var deleteResult = await handler.Handle(command, token);

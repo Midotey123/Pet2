@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Pet2.UseCase.Products.Commands
+namespace Pet2.UseCase.Products.Commands.CreateProductCommand
 {
     public class CreateProductCommand : ICommand
     {

@@ -30,6 +30,17 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
             await context.Products.AddAsync(product, token);
             return true;
         }
+        public async Task<bool> Delete(Product product, CancellationToken token)
+        {
+            if (product == null)
+                return false;
+            if (!await context.Products
+                .Where(u => u.Id == product.Id)
+                .AnyAsync(token))
+                return false;
+            context.Products.Remove(product);
+            return true;
+        }
         public int Save()
         {
             return context.SaveChanges();
