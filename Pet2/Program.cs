@@ -1,52 +1,137 @@
+using FluentValidation;
+using Pet2.Handlers;
+using Pet2.Infrastructure.Data.Postgresql;
+using Pet2.Infrastructure.Data.Postgresql.Reps;
+using Pet2.UseCase.Abstractions.Behaviors;
+using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Users.Reps;
+using Pet2.UseCase.Users.Validators;
+using Serilog;
+
 namespace Pet2
 {
     public class Program
     {
         public static void Main(string[] args)
         {
-            ///TODO: сделать бекенд сторону простого интернет-магаза перчаток боксерских с авторизацией(по почте), ролями(пользователь, админ), возможностью заказа, и задеплоить,
-            ///системой нотификации по почте.
+            ///TODO: сделать бекенд сторону простого интернет-магаза перчаток боксерских с авторизацией(по почте),
+            ///ролями(пользователь, админ), возможностью заказа, и задеплоить, системой нотификации по почте.
 
 
             ///Тема проекта - интернет-магазин боксерских перчаток.
-            
+
             ///Функционал:
             //  -Как пользователь:
             //-Регистрация в магазине, для возможности покупки товаров;
             //-Просмотр списка товаров постранично, просмотр характеристик конкретного товара;
             //-Фильтрация и поиск товаров по названию, фирме, размеру и цене;
+            //-Просмотр списка заказанных товаров;
             //-Возможность оформления заказа или отмены заказа(пока не прошел день с началы заказа) с системой уведомления состояния заказа;
             //-...;
             //  -Как админ:
             //-Возможность бана пользователей, чтобы банить подозрительных пользователей(ботов, или часто отменяющих заказ);
+            //-Добавление новых товаров и компаний/фирм;
             //-Изменять характеристики товара(название, фирму, описание, цену т.д.), а также возможность убрать в товаре возможность заказа;
             //-...;
 
-            ///UseCases:
+            ///UseCases scenarios(по ролям, модули отдельно):
             //  -Пользователь:
-            //-...;
+            //-Регистрация -> проверка уникальности почты и логина:include -> проверка почты по смс:include; -p.
+            //-Авторизация -> проверка данных:include; -... .
+            //-Изменение логина -> проверка уникальности логина:include; -p.
+            //-Просмотр списка товаров; -... .
+            //-Просмотр конкретного товара; -... .
+            //-Поиск по фильтрам товара по: -... .
+            //  -названию; -... .
+            //  -цене; -... .
+            //  -фирме; -... .
+            //  -размеру; -... .
+            //-Просмотр списка заказов пользователя; -... .
+            //-Заказ товаров -> проверка баланса пользователя:include; -p.
+            //-Удаление заказа; -p.
             //  -Админ:
-            //-...;
+            //-Бан пользователей(удаление аккаунтов и их заказов); -... .
+            //-Добавление новых товаров и компаний/фирм -> проверка уникальности по имени и фирме:include; -p.
+            //-Изменение товаров -> проверка уникальности по имени и фирме:exclude; -p.
 
 
             ///Предметная область - серверная часть интернет-магазина бокс.перчаток.
-            
-            ///Сущности:
-            //
-            
-            ///Взаимодействия сущностей:
-            //
-            
-            ///Бизнес-правила:
-            //
 
+            ///Сущности:
+            //Пользователь(почта, логин, пароль, роль и права, заказы);
+            //Товар(название, цена, компания, размер);
+            //Фирма(имя);
+            //Заказ(дата и время оформления, дата и время окончания, товары, статус выполнения);
+            //Статус выполнения заказа(enum: оформлен, доставка, готов);
+
+            ///Взаимодействия сущностей:
+            //Пользователь(заказы);
+            //Товар(заказы, фирма);
+            //Фирма(товары);
+            //Заказ(пользователь, товары);
+
+            ///Бизнес-правила:
+            //-Уникальный логин и почта пользователя;
+            //-Проверка почты обязательна при регистрации;
+            //-Название товаров уникально для каждой фирмы;
+            //-Название фирмы уникально;
+            //-Цена товаров от 50 рублей;
+            //-Размер товаров(перчаток) от 4 до 16 унций(каждый 2 унция);
+            //-Статус заказа меняется раз в xxx минут;
+            //-... .
+
+
+
+            ///TODO: инструменты:
+            //-Защита параллельных транзакций товаров(админ и пользователь например, админ решил цену поменять,
+            //пока пользователь делал заказ в это время) - optimistic concurrency;
+            //-Регистрация по почте - сторонний сервис;
+            //-Возможность оплаты заказа - сторонний, платежный сервис;
+            //-Аутентификация и авторизация - jwt, роли и права, токены;
+            //-Система уведомлений о состоянии заказов на почту - сторонний сервис, фоновые сервисы;
+            //-Постоянная работа на удаленном сервере - деплой, ... ;
+            //-Логгирование работы юзкейсов в консоли и исключений в файл - serilog;
+            //-Формат почты у пользователя верный;
+            //-...;
 
 
 
 
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddControllers();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Host.UseSerilog((context, configuration) =>
+                configuration.ReadFrom.Configuration(context.Configuration));
+            builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserCommandValidator>();
+            builder.Services.AddDbContext<AppWriteDbContext>();
+            builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
+            builder.Services.AddScoped<IUserRep, UserRep>();
+            //builder.Services.AddScoped<>();
+            builder.Services.Scan(scan =>
+                scan.FromAssembliesOf(typeof(IQueryHandler<,>))
+                .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime()
+                .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<>)), publicOnly: false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime());
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
+            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
+            //builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
             var app = builder.Build();
+            app.MapControllers();
+            app.UseSwagger();
+            app.UseSwaggerUI();
+            app.UseExceptionHandler(_ => { });
+
 
             app.Run();
         }

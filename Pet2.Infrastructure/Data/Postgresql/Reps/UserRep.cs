@@ -1,0 +1,49 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Pet2.Domain.Models;
+using Pet2.UseCase.Users.Reps;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Pet2.Infrastructure.Data.Postgresql.Reps
+{
+    public class UserRep : IUserRep
+    {
+        private readonly AppWriteDbContext context;
+        public UserRep(AppWriteDbContext context)
+        {
+            this.context = context;
+        }
+
+        public async Task<bool> Add(User user, CancellationToken token = default)
+        {
+            if (user == null)
+                return false;
+            await context.Users.AddAsync(user, token);
+            return true;
+        }
+        public async Task<bool> Update(User user, CancellationToken token = default)
+        {
+            if (user == null)
+                return false;
+            if(await context.Users
+                .Where(u => u.Id == user.Id)
+                .AnyAsync(token))
+                return false;
+            context.Users.Update(user);
+            return true;
+        }
+        public int Save()
+        {
+            return context.SaveChanges();
+        }
+        public async Task<bool> IsUserUnique(string email, string username, CancellationToken token = default)
+        {
+            return !await context.Users
+                .Where(u => u.Email.ToLower() == email.ToLower() || u.Username.ToLower() == username.ToLower())
+                .AnyAsync(token);
+        }
+    }
+}
