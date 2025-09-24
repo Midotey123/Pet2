@@ -7,6 +7,7 @@ using Pet2.UseCase.Products.Commands.CreateProductCommand;
 using Pet2.UseCase.Products.Commands.DeleteProductCommand;
 using Pet2.UseCase.Products.Commands.UpdateProductCommand;
 using Pet2.UseCase.Products.DTOs;
+using Pet2.UseCase.Products.Queries;
 using Pet2.UseCase.Products.Queries.GetAllProductsQuery;
 using Pet2.UseCase.Products.Queries.GetProductByIdQuery;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
@@ -17,12 +18,14 @@ namespace Pet2.Controllers
     [ApiController]
     public class ProductController : ControllerBase
     {
-        [HttpGet("All")]
+        [HttpGet("All/{pageNum}/{pageSize}")]
         public async Task<IActionResult> GetAll(
+            int pageNum,
+            int pageSize,
             [FromServices] IQueryHandler<GetAllProductsQuery, List<ProductResponse>> handler,
             CancellationToken token)
         {
-            var result = await handler.Handle(new GetAllProductsQuery(), token);
+            var result = await handler.Handle(new GetAllProductsQuery(pageNum, pageSize), token);
             if (!result.IsSuccess)
                 return BadRequest(result.Error);
             return Ok(result.Value);
@@ -38,10 +41,24 @@ namespace Pet2.Controllers
                 return BadRequest(result.Error);
             return Ok(result.Value);
         }
+        [HttpGet("Filters/{pageNum}/{pageSize}")]
+        public async Task<IActionResult> GetByFilters(
+            int pageNum,
+            int pageSize,
+            [FromQuery] int? size, [FromQuery] int? minPrice, [FromQuery] int? maxPrice, [FromQuery] int? companyId,
+            [FromServices] IQueryHandler<GetByFiltersQuery, List<ProductResponse>> handler,
+            CancellationToken token)
+        {
+            var result = await handler.Handle(new GetByFiltersQuery(
+                pageNum, pageSize, size, minPrice, maxPrice, companyId), token);
+            if (!result.IsSuccess)
+                return BadRequest(result.Error);
+            return Ok(result.Value);
+        }
         [HttpPost("Company")]
         public async Task<IActionResult> CreateCompany(
-            [FromBody]CreateCompanyCommand command,
-            [FromServices]ICommandHandler<CreateCompanyCommand> handler,
+            [FromBody] CreateCompanyCommand command,
+            [FromServices] ICommandHandler<CreateCompanyCommand> handler,
             CancellationToken token)
         {
             var createResult = await handler.Handle(command, token);
@@ -51,8 +68,8 @@ namespace Pet2.Controllers
         }
         [HttpPost]
         public async Task<IActionResult> Create(
-            [FromBody]CreateProductCommand command,
-            [FromServices]ICommandHandler<CreateProductCommand> handler,
+            [FromBody] CreateProductCommand command,
+            [FromServices] ICommandHandler<CreateProductCommand> handler,
             CancellationToken token)
         {
             var createResult = await handler.Handle(command, token);

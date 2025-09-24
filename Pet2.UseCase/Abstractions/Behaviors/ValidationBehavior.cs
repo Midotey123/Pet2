@@ -48,6 +48,23 @@ namespace Pet2.UseCase.Abstractions.Behaviors
                 return Result.Failure(errs);
             }
         }
+        public class QueryHandler<TQuery, TResponse>(
+            IQueryHandler<TQuery, TResponse> handler,
+            IEnumerable<IValidator<TQuery>> validators)
+            : IQueryHandler<TQuery, TResponse>
+            where TQuery : IQuery<TResponse>
+        {
+            public async Task<Result<TResponse>> Handle(TQuery query, CancellationToken token = default)
+            {
+                ValidationFailure[] validationFailures = await ValidateAsync(query, validators, token);
+                if (validationFailures.Length == 0)
+                    return await handler.Handle(query, token);
+                string errs = "";
+                foreach (var e in validationFailures)
+                    errs += $"{e.ErrorMessage}\n";
+                return Result<TResponse>.Failure(errs);
+            }
+        }
 
         private static async Task<ValidationFailure[]> ValidateAsync<TCommand>(
             TCommand command,

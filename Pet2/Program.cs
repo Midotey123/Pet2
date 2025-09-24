@@ -43,11 +43,11 @@ namespace Pet2
             //-Изменение логина -> проверка уникальности логина:include; -p.
             //-Просмотр списка товаров; -p.
             //-Просмотр конкретного товара; -p.
-            //-Поиск по фильтрам товара по: -... .
-            //  -названию; -... .
-            //  -цене; -... .
-            //  -фирме; -... .
-            //  -размеру; -... .
+            //-Поиск по названию; -... .
+            //-Фильтры товаров по: -p.
+            //  -цене; -p.
+            //  -компании/фирме; -p.
+            //  -размеру; -p.
             //-Просмотр списка заказов пользователя; -... .
             //-Заказ товаров -> проверка баланса пользователя:include; -p.
             //-Удаление заказа; -p.
@@ -97,7 +97,8 @@ namespace Pet2
             //-Постоянная работа на удаленном сервере - деплой, ... ;
             //-Логгирование работы юзкейсов в консоли и исключений в файл - serilog;
             //-Формат почты у пользователя верный;
-            //-...;
+            //-Query-запросы, sql, пагинация, фильтрация и пр. - Dapper;
+            //-... - ...;
 
 
 
@@ -131,9 +132,10 @@ namespace Pet2
                     .WithScopedLifetime());
             builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
             //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(ValidationBehavior.QueryHandler<,>));
             builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
             //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
-            //builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
+            builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
             var app = builder.Build();
             app.MapControllers();

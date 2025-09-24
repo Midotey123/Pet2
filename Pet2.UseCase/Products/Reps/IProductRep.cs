@@ -1,4 +1,5 @@
 ﻿using Pet2.Domain.Models;
+using Pet2.UseCase.Products.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,5 +16,6 @@ namespace Pet2.UseCase.Products.Reps
         Task<bool> Delete(Product product, CancellationToken token);
         int Save();
         Task<bool> IsProductUnique(string name, int companyId, CancellationToken token = default);
+
     }
 }
