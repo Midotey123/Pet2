@@ -11,9 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Orders\DTOs\" />
-    <Folder Include="Orders\Queries\" />
-    <Folder Include="Orders\QueryReps\" />
     <Folder Include="Companies\DTOs\" />
     <Folder Include="Companies\Queries\" />
     <Folder Include="Companies\QueryReps\" />

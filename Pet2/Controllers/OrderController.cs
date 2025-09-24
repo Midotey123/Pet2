@@ -3,6 +3,8 @@ using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Companies.Commands;
 using Pet2.UseCase.Orders.Commands.CreateOrderCommand;
 using Pet2.UseCase.Orders.Commands.DeleteOrderCommand;
+using Pet2.UseCase.Orders.DTOs;
+using Pet2.UseCase.Orders.Queries;
 using Pet2.UseCase.Users.Commands.BanUserCommand;
 
 namespace Pet2.Controllers
@@ -11,6 +13,28 @@ namespace Pet2.Controllers
     [ApiController]
     public class OrderController : ControllerBase
     {
+        [HttpGet("GetByUserId/{id}")]
+        public async Task<IActionResult> GetByUserId(
+            int id,
+            [FromServices]IQueryHandler<GetAllOrdersByUserQuery, List<OrderResponse>> handler,
+            CancellationToken token)
+        {
+            var queryResult = await handler.Handle(new GetAllOrdersByUserQuery(id), token);
+            if (!queryResult.IsSuccess)
+                return BadRequest(queryResult.Error);
+            return Ok(queryResult.Value);
+        }
+        [HttpGet("GetById/{id}")]
+        public async Task<IActionResult> GetById(
+            int id,
+            [FromServices]IQueryHandler<GetOrderInfoByUserQuery, OrderInfoResponse> handler,
+            CancellationToken token)
+        {
+            var queryResult = await handler.Handle(new GetOrderInfoByUserQuery(id), token);
+            if (!queryResult.IsSuccess)
+                return BadRequest(queryResult.Error);
+            return Ok(queryResult.Value);
+        }
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateOrderCommand command,
