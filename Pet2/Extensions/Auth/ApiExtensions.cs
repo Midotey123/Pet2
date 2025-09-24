@@ -19,6 +19,8 @@ namespace Pet2.Extensions.Auth
                         ValidateActor = false,
                         ValidateAudience = false,
                         ValidateLifetime = true,
+                        ///TODO: узнать, почему lifetime exprire не работает.
+                        //LifetimeValidator = 
                         ValidateIssuerSigningKey = true,
                         IssuerSigningKey = new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(configuration.GetSection("JwtOptions").Get<JwtOptions>().SecretKey))

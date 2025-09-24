@@ -30,8 +30,10 @@ namespace Pet2.Infrastructure.Services.Auth
             var token = new JwtSecurityToken(
                 claims: claims,
                 signingCredentials: signingCredentials,
-                expires: DateTime.UtcNow.AddHours(jwtOptions.ExpiresHours)
+                //expires: DateTime.UtcNow.AddHours(jwtOptions.ExpiresHours)
+                expires: DateTime.UtcNow.AddSeconds(15)
                 );
+            Console.WriteLine(DateTime.Now.AddSeconds(15));
             var tokenValue = new JwtSecurityTokenHandler().WriteToken(token);
             return tokenValue;
         }
