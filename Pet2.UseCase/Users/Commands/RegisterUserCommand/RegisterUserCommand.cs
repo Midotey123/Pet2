@@ -1,6 +1,7 @@
 ﻿using Pet2.Domain.Models;
 using Pet2.Domain.Results;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Auth;
 using Pet2.UseCase.Users.Reps;
 using System;
 using System.Collections.Generic;
@@ -16,13 +17,19 @@ namespace Pet2.UseCase.Users.Commands
         public string Username { get; set; }
         public string PasswordHash { get; set; }
     }
-    public class RegisterUserCommandHandler(IUserRep rep) : ICommandHandler<RegisterUserCommand>
+    public class RegisterUserCommandHandler(
+        IUserRep rep,
+        IPasswordHasher passwordHasher) 
+        : ICommandHandler<RegisterUserCommand>
     {
         public async Task<Result> Handle(RegisterUserCommand command, CancellationToken token = default)
         {
             if (!await rep.IsUserUnique(command.Email, command.Username))
                 return Result.Failure("User with that username/email is exists!");
-            var createResult = User.Create(command.Email, command.Username, command.PasswordHash);
+
+            var hashedPassword = passwordHasher.Generate(command.PasswordHash);
+
+            var createResult = User.Create(command.Email, command.Username, hashedPassword);
             if (!createResult.IsSuccess)
                 return createResult;
             if (!await rep.Add(createResult.Value, token))

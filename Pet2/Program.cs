@@ -1,9 +1,12 @@
 using FluentValidation;
+using Pet2.Extensions.Auth;
 using Pet2.Handlers;
 using Pet2.Infrastructure.Data.Postgresql;
 using Pet2.Infrastructure.Data.Postgresql.Reps;
+using Pet2.Infrastructure.Services.Auth;
 using Pet2.UseCase.Abstractions.Behaviors;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Auth;
 using Pet2.UseCase.Companies.Reps;
 using Pet2.UseCase.Users.Reps;
 using Pet2.UseCase.Users.Validators;
@@ -39,7 +42,7 @@ namespace Pet2
             ///UseCases scenarios(по ролям, модули отдельно):
             //  -Пользователь:
             //-Регистрация -> проверка уникальности почты и логина:include -> проверка почты по смс:include -> авторизация:include; -p.
-            //-Авторизация -> проверка данных:include; -... .
+            //-Авторизация -> проверка данных:include; -p.
             //-Изменение логина -> проверка уникальности логина:include; -p.
             //-Просмотр списка товаров; -p.
             //-Просмотр конкретного товара; -p.
@@ -115,6 +118,13 @@ namespace Pet2
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterUserCommandValidator>();
             builder.Services.AddDbContext<AppWriteDbContext>();
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
+
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
+            builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+            builder.Services.AddScoped<IJwtProvider, JwtProvider>();
+            //builder.Services.AddScoped<IJwtProvider, JwtProvider>();
+            builder.Services.AddApiAuthentication(builder.Configuration);
+
             builder.Services.Scan(scan => scan
                 .FromAssembliesOf(typeof(UserRep))
                 .AddClasses(classes => classes.Where(type => type.Name.EndsWith("Rep")), publicOnly: false)
@@ -133,10 +143,10 @@ namespace Pet2
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
             builder.Services.Decorate(typeof(ICommandHandler<>), typeof(ValidationBehavior.CommandHandler<>));
-            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationBehavior.CommandHandler<,>));
             builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(ValidationBehavior.QueryHandler<,>));
             builder.Services.Decorate(typeof(ICommandHandler<>), typeof(LoggingBehavior.CommandHandler<>));
-            //builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
+            builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingBehavior.CommandHandler<,>));
             builder.Services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingBehavior.QueryHandler<,>));
 
             var app = builder.Build();
@@ -144,6 +154,14 @@ namespace Pet2
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseExceptionHandler(_ => { });
+            app.UseCookiePolicy(new CookiePolicyOptions()
+            {
+                MinimumSameSitePolicy = SameSiteMode.Strict,
+                HttpOnly = Microsoft.AspNetCore.CookiePolicy.HttpOnlyPolicy.Always,
+                Secure = CookieSecurePolicy.Always
+            });
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.Run();
         }

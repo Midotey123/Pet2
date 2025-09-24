@@ -68,5 +68,18 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
                 .Where(u => u.Username.ToLower() == username.ToLower())
                 .AnyAsync(token);
         }
+
+        public async Task<User> GetByUsername(string username, CancellationToken token)
+        {
+            return await context.Users
+                .Where(u => u.Username.ToLower() == username.ToLower())
+                .FirstOrDefaultAsync(token);
+        }
+        public async Task<User> GetByEmail(string email, CancellationToken token)
+        {
+            return await context.Users
+                .Where(u => u.Email.ToLower() == email.ToLower())
+                .FirstOrDefaultAsync(token);
+        }
     }
 }

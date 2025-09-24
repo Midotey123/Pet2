@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Users.Commands;
 using Pet2.UseCase.Users.Commands.BanUserCommand;
+using Pet2.UseCase.Users.Commands.LoginUserCommand;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
 namespace Pet2.Controllers
@@ -10,13 +12,14 @@ namespace Pet2.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
+        [Authorize]
         [HttpGet("TEST")]
         public async Task<IActionResult> Test()
         {
-            throw new Exception("NIGGER");
+            //throw new Exception("NIGGER");
             return Ok();
         }
-        [HttpPost]
+        [HttpPost("Register")]
         public async Task<IActionResult> Register(
             [FromBody]RegisterUserCommand command,
             [FromServices]ICommandHandler<RegisterUserCommand> handler,
@@ -26,6 +29,18 @@ namespace Pet2.Controllers
             if (!registerResult.IsSuccess)
                 return BadRequest(registerResult.Error);
             return Created();
+        }
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login(
+            [FromBody]LoginUserCommand command,
+            [FromServices]ICommandHandler<LoginUserCommand, string> handler,
+            CancellationToken token)
+        {
+            var loginResult = await handler.Handle(command, token);
+            if (!loginResult.IsSuccess)
+                return BadRequest(loginResult.Error);
+            HttpContext.Response.Cookies.Append("tasty-cookies", loginResult.Value);
+            return Ok();
         }
         [HttpPut("Username")]
         public async Task<IActionResult> UpdateUsername(

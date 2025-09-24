@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Pet2.Domain.Models
 {
-    internal class Permission
+    public class Permission
     {
     }
 }

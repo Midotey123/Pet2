@@ -16,5 +16,7 @@ namespace Pet2.UseCase.Users.Reps
         int Save();
         Task<bool> IsUserUnique(string email, string username, CancellationToken token = default);
         Task<bool> IsUsernameUnique(string username, CancellationToken token = default);
+        Task<User> GetByUsername(string username, CancellationToken token);
+        Task<User> GetByEmail(string email, CancellationToken token);
     }
 }
