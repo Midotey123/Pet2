@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Pet2.UseCase.Products.Queries;
+using Pet2.UseCase.Products.Queries.GetByFilterQuery;
 using System;
 using System.Collections.Generic;
 using System.Linq;

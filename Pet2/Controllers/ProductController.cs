@@ -7,8 +7,9 @@ using Pet2.UseCase.Products.Commands.CreateProductCommand;
 using Pet2.UseCase.Products.Commands.DeleteProductCommand;
 using Pet2.UseCase.Products.Commands.UpdateProductCommand;
 using Pet2.UseCase.Products.DTOs;
-using Pet2.UseCase.Products.Queries;
 using Pet2.UseCase.Products.Queries.GetAllProductsQuery;
+using Pet2.UseCase.Products.Queries.GetByFilterQuery;
+using Pet2.UseCase.Products.Queries.GetByNameQuery;
 using Pet2.UseCase.Products.Queries.GetProductByIdQuery;
 using Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand;
 
@@ -51,6 +52,17 @@ namespace Pet2.Controllers
         {
             var result = await handler.Handle(new GetByFiltersQuery(
                 pageNum, pageSize, size, minPrice, maxPrice, companyId), token);
+            if (!result.IsSuccess)
+                return BadRequest(result.Error);
+            return Ok(result.Value);
+        }
+        [HttpGet("ByName")]
+        public async Task<IActionResult> GetByName(
+            [FromQuery]string name,
+            [FromServices] IQueryHandler<GetByNameQuery, List<ProductResponse>> handler,
+            CancellationToken token)
+        {
+            var result = await handler.Handle(new GetByNameQuery(name), token);
             if (!result.IsSuccess)
                 return BadRequest(result.Error);
             return Ok(result.Value);

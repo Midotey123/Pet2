@@ -13,5 +13,6 @@ namespace Pet2.UseCase.Products.QueryReps
         Task<List<ProductResponse>> GetByFilters(
             int pageNum, int pageSize, int? size, int? minPrice, int? maxPrice, int? companyId, CancellationToken token);
         Task<ProductInfoResponse> GetById(int id, CancellationToken token);
+        Task<List<ProductResponse>> GetByName(string name, CancellationToken token = default);
     }
 }
