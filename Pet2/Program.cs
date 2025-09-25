@@ -89,6 +89,10 @@ namespace Pet2
             //-Статус заказа меняется раз в xxx минут;
             //-... .
 
+            ///TODO: Авторизация - сделать специфичные разрешения для каждого из модулей и команд их;
+            ///сделать авторизацию по политикам(а там
+            ///уже в ней по ролям и разрешениям, и claims можно будет добавить).
+
 
 
             ///TODO: инструменты:
@@ -120,6 +124,7 @@ namespace Pet2
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
 
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
+            builder.Services.Configure<AuthorizationOptions>(builder.Configuration.GetSection("AuthorizationOptions"));
             builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
             builder.Services.AddScoped<IJwtProvider, JwtProvider>();
             //builder.Services.AddScoped<IJwtProvider, JwtProvider>();

@@ -8,9 +8,15 @@ namespace Pet2.Domain.Models
 {
     public class Permission
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        ///TODO: перекочевать в dbContext configuration.
-        //public ICollection<Role> Roles { get; set; } = new List<Role>();
+        public int Id { get; private set; }
+        public string Name { get; private set; }
+        private Permission() { }
+        private Permission(int id, string name)
+        {
+            Id = id;
+            Name = name;
+        }
+        public static Permission Create(int id, string name)
+            => new Permission(id, name);
     }
 }

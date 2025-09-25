@@ -21,6 +21,12 @@ namespace Pet2.Infrastructure.Data.Postgresql.Configurations
                 .WithOne()
                 .HasForeignKey(o => o.UserId)
                 .IsRequired();
+
+            builder
+                .HasMany<Role>()
+                .WithMany()
+                .UsingEntity<UserRole>();
+
             builder.Property<uint>("Version").IsRowVersion();
         }
     }
