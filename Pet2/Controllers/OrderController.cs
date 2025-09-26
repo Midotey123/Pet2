@@ -16,13 +16,12 @@ namespace Pet2.Controllers
     [HasPermission(PermissionEnum.UserPermission)]
     public class OrderController : ControllerBase
     {
-        [HttpGet("GetByUserId/{id}")]
+        [HttpGet("GetByUserId")]
         public async Task<IActionResult> GetByUserId(
-            int id,
             [FromServices]IQueryHandler<GetAllOrdersByUserQuery, List<OrderResponse>> handler,
             CancellationToken token)
         {
-            var queryResult = await handler.Handle(new GetAllOrdersByUserQuery(id), token);
+            var queryResult = await handler.Handle(new GetAllOrdersByUserQuery(), token);
             if (!queryResult.IsSuccess)
                 return BadRequest(queryResult.Error);
             return Ok(queryResult.Value);

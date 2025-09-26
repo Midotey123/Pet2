@@ -14,8 +14,8 @@ namespace Pet2.UseCase.Orders.Validators
         public int[] ProductsIds { get; set; }
         public CreateOrderCommandValidator()
         {
-            RuleFor(c => c.UserId)
-                .GreaterThan(0).WithMessage("UserId is less than 1!");
+            //RuleFor(c => c.UserId)
+            //    .GreaterThan(0).WithMessage("UserId is less than 1!");
             RuleFor(c => c.ProductsIds)
                 .Must(pI => pI.Length > 0).WithMessage("ProductsIds count is 0!")
                 .ForEach(pI => pI.GreaterThan(0).WithMessage("Product's id is less than 1!"));

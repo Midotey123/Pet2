@@ -12,8 +12,8 @@ namespace Pet2.UseCase.Orders.Validators
     {
         public GetAllOrdersByUserQueryValidator()
         {
-            RuleFor(c => c.UserId)
-                .GreaterThan(0).WithMessage("UserId is less than 1!");
+            //RuleFor(c => c.UserId)
+            //    .GreaterThan(0).WithMessage("UserId is less than 1!");
         }
     }
 }

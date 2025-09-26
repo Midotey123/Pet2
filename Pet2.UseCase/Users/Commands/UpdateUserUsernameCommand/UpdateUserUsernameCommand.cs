@@ -1,9 +1,11 @@
 ﻿using Pet2.Domain.Results;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Auth;
 using Pet2.UseCase.Users.Reps;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,15 +13,16 @@ namespace Pet2.UseCase.Users.Commands.UpdateUserUsernameCommand
 {
     public class UpdateUserUsernameCommand : ICommand
     {
-        public int Id { get; set; }
         public string Username { get; set; }
     }
-    public class UpdateUserUsernameCommandHandler(IUserRep rep) 
+    public class UpdateUserUsernameCommandHandler(
+        IUserRep rep,
+        IUserContext userContext)
         : ICommandHandler<UpdateUserUsernameCommand>
     {
         public async Task<Result> Handle(UpdateUserUsernameCommand command, CancellationToken token = default)
         {
-            var user = await rep.GetById(command.Id, token);
+            var user = await rep.GetById(userContext.UserId, token);
             if (user == null)
                 return Result.Failure("User not exists!");
             if (!await rep.IsUsernameUnique(command.Username))

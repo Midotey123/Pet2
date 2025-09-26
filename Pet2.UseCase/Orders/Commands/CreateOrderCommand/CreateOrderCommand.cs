@@ -2,6 +2,7 @@
 using Pet2.Domain.Models;
 using Pet2.Domain.Results;
 using Pet2.UseCase.Abstractions.Messaging;
+using Pet2.UseCase.Auth;
 using Pet2.UseCase.Orders.Reps;
 using Pet2.UseCase.Products.Reps;
 using Pet2.UseCase.Users.Reps;
@@ -15,19 +16,20 @@ namespace Pet2.UseCase.Orders.Commands.CreateOrderCommand
 {
     public class CreateOrderCommand : ICommand
     {
-        public int UserId { get; set; }
+        //public int UserId { get; set; }
         public int[] ProductsIds { get; set; }
     }
     public class CreateOrderCommandHandler(
         IOrderRep rep,
         IUserRep userRep,
         IProductRep productRep,
-        IOrderProductRep orderProductRep)
+        IOrderProductRep orderProductRep,
+        IUserContext userContext)
         : ICommandHandler<CreateOrderCommand>
     {
         public async Task<Result> Handle(CreateOrderCommand command, CancellationToken token = default)
         {
-            var user = await userRep.GetById(command.UserId, token);
+            var user = await userRep.GetById(userContext.UserId, token);
             if (user == null)
                 return Result.Failure("User not exists!");
             var createResult = Order.Create(user);

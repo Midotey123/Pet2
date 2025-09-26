@@ -21,7 +21,10 @@ namespace Pet2.Infrastructure.Services.Auth
         }
         public string GenerateToken(User user)
         {
-            Claim[] claims = new Claim[] { new Claim("userId", user.Id.ToString()) };
+            Claim[] claims = new Claim[] {
+                new Claim("userId", user.Id.ToString()),
+                new Claim("userEmail", user.Email.ToString()) 
+            };
 
             var signingCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),

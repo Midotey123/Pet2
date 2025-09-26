@@ -12,8 +12,8 @@ namespace Pet2.UseCase.Users.Validators
     {
         public UpdateUserUsernameCommandValidator()
         {
-            RuleFor(c => c.Id)
-                .GreaterThan(0).WithMessage("Id is less than 1!");
+            //RuleFor(c => c.Id)
+            //    .GreaterThan(0).WithMessage("Id is less than 1!");
             RuleFor(c => c.Username)
                     .NotNull().WithMessage("Username is null!")
                     .NotEmpty().WithMessage("Username is empty!");
