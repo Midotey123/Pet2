@@ -1,10 +1,12 @@
-﻿using Pet2.Domain.Models;
+﻿using Pet2.Domain.Enums.Auth;
+using Pet2.Domain.Models;
 using Pet2.Domain.Results;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Auth;
 using Pet2.UseCase.Users.Reps;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,6 +21,7 @@ namespace Pet2.UseCase.Users.Commands
     }
     public class RegisterUserCommandHandler(
         IUserRep rep,
+        IUserRoleRep userRoleRep,
         IPasswordHasher passwordHasher) 
         : ICommandHandler<RegisterUserCommand>
     {
@@ -32,10 +35,13 @@ namespace Pet2.UseCase.Users.Commands
             var createResult = User.Create(command.Email, command.Username, hashedPassword);
             if (!createResult.IsSuccess)
                 return createResult;
-            if (!await rep.Add(createResult.Value, token))
-                return Result.Failure("Invalid user add!");
+            var userAddDb = await rep.Add(createResult.Value, token);
+            if (userAddDb == 0)
+                return Result.Failure("Invalid add!");
+            if(!await userRoleRep.Add(UserRole.Create(userAddDb, (int)RoleEnum.User), token))
+                return Result.Failure("Invalid role add!");
             if (rep.Save() == 0)
-                return Result.Failure("Invalid user add!");
+                return Result.Failure("Invalid save!");
             return Result.Success();
         }
     }

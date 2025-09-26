@@ -19,16 +19,15 @@ namespace Pet2.Infrastructure.Data.Postgresql.Reps
         public Task<User> GetById(int id, CancellationToken token = default)
         {
             return context.Users
-                //.AsNoTracking()
                 .Where(u => u.Id == id)
                 .FirstOrDefaultAsync(token);
         }
-        public async Task<bool> Add(User user, CancellationToken token = default)
+        public async Task<int> Add(User user, CancellationToken token = default)
         {
             if (user == null)
-                return false;
+                return 0;
             await context.Users.AddAsync(user, token);
-            return true;
+            return context.Users.Entry(user).Property(u => u.Id).CurrentValue;
         }
         public async Task<bool> Update(User user, CancellationToken token = default)
         {

@@ -10,7 +10,7 @@ namespace Pet2.UseCase.Users.Reps
     public interface IUserRep
     {
         Task<User> GetById(int id, CancellationToken token = default);
-        Task<bool> Add(User user, CancellationToken token = default);
+        Task<int> Add(User user, CancellationToken token = default);
         Task<bool> Update(User user, CancellationToken token = default);
         Task<bool> Delete(User user, CancellationToken token);
         int Save();

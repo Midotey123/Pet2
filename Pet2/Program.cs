@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Pet2.Extensions.Auth;
 using Pet2.Handlers;
 using Pet2.Infrastructure.Data.Postgresql;
@@ -89,9 +90,7 @@ namespace Pet2
             //-Статус заказа меняется раз в xxx минут;
             //-... .
 
-            ///TODO: Авторизация - сделать специфичные разрешения для каждого из модулей и команд их;
-            ///сделать авторизацию по политикам(а там
-            ///уже в ней по ролям и разрешениям, и claims можно будет добавить).
+            ///TODO: донастроить контроллеры с авторизацией, сделать проверки в функциях, где нужен конкретный юзер.
 
 
 
@@ -124,10 +123,12 @@ namespace Pet2
             builder.Services.AddScoped<IDbConnectionFactory, NpgsqlDbConnectionFactory>();
 
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
-            builder.Services.Configure<AuthorizationOptions>(builder.Configuration.GetSection("AuthorizationOptions"));
+            builder.Services.Configure<Infrastructure.Services.Auth.AuthorizationOptions>(builder.Configuration.GetSection("AuthorizationOptions"));
             builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
             builder.Services.AddScoped<IJwtProvider, JwtProvider>();
-            //builder.Services.AddScoped<IJwtProvider, JwtProvider>();
+            builder.Services.AddScoped<PermissionService>();
+            builder.Services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
+            builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
             builder.Services.AddApiAuthentication(builder.Configuration);
 
             builder.Services.Scan(scan => scan

@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pet2.Domain.Enums.Auth;
+using Pet2.Infrastructure.Services.Auth;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Users.Commands;
 using Pet2.UseCase.Users.Commands.BanUserCommand;
@@ -12,7 +14,7 @@ namespace Pet2.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        [Authorize]
+        [HasPermission(PermissionEnum.TestPermission)]
         [HttpGet("TEST")]
         public async Task<IActionResult> Test()
         {
@@ -42,6 +44,7 @@ namespace Pet2.Controllers
             HttpContext.Response.Cookies.Append("tasty-cookies", loginResult.Value);
             return Ok();
         }
+        [HasPermission(PermissionEnum.UserPermission)]
         [HttpPut("Username")]
         public async Task<IActionResult> UpdateUsername(
             [FromBody]UpdateUserUsernameCommand command,
@@ -53,6 +56,7 @@ namespace Pet2.Controllers
                 return BadRequest(updateResult.Error);
             return NoContent();
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpDelete("Ban")]
         public async Task<IActionResult> Ban(
             [FromBody]BanUserCommand command,

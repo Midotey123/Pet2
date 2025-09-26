@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Pet2.Domain.Enums.Auth;
+using Pet2.Infrastructure.Services.Auth;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Companies.Commands;
 using Pet2.UseCase.Orders.Commands.CreateOrderCommand;
@@ -11,6 +13,7 @@ namespace Pet2.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [HasPermission(PermissionEnum.UserPermission)]
     public class OrderController : ControllerBase
     {
         [HttpGet("GetByUserId/{id}")]

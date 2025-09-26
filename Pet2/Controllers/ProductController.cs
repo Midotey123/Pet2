@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Pet2.Domain.Enums.Auth;
+using Pet2.Infrastructure.Services.Auth;
 using Pet2.UseCase.Abstractions.Messaging;
 using Pet2.UseCase.Companies.Commands.CreateCompanyCommand;
 using Pet2.UseCase.Companies.Commands.DeleteCompanyCommand;
@@ -67,6 +69,7 @@ namespace Pet2.Controllers
                 return BadRequest(result.Error);
             return Ok(result.Value);
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpPost("Company")]
         public async Task<IActionResult> CreateCompany(
             [FromBody] CreateCompanyCommand command,
@@ -78,6 +81,7 @@ namespace Pet2.Controllers
                 return BadRequest(createResult.Error);
             return Created();
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] CreateProductCommand command,
@@ -89,6 +93,7 @@ namespace Pet2.Controllers
                 return BadRequest(createResult.Error);
             return Created();
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpPut]
         public async Task<IActionResult> Update(
             [FromBody] UpdateProductCommand command,
@@ -100,6 +105,7 @@ namespace Pet2.Controllers
                 return BadRequest(updateResult.Error);
             return NoContent();
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpDelete("Company")]
         public async Task<IActionResult> DeleteCompany(
             [FromBody] DeleteCompanyCommand command,
@@ -111,6 +117,7 @@ namespace Pet2.Controllers
                 return BadRequest(deleteResult.Error);
             return NoContent();
         }
+        [HasPermission(PermissionEnum.AdminPermission)]
         [HttpDelete]
         public async Task<IActionResult> Delete(
             [FromBody] DeleteProductCommand command,
