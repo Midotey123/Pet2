@@ -9,6 +9,7 @@ namespace Pet2.Infrastructure.Services.Auth
     public class JwtOptions
     {
         public string SecretKey { get; set; }
+        //public int ExpiresMinutes { get; set; }
         public int ExpiresHours { get; set; }
     }
 }

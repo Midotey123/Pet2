@@ -33,6 +33,7 @@ namespace Pet2.Infrastructure.Services.Auth
             var token = new JwtSecurityToken(
                 claims: claims,
                 signingCredentials: signingCredentials,
+                //expires: DateTime.UtcNow.AddMinutes(jwtOptions.ExpiresMinutes)
                 expires: DateTime.UtcNow.AddHours(jwtOptions.ExpiresHours)
                 );
             var tokenValue = new JwtSecurityTokenHandler().WriteToken(token);
