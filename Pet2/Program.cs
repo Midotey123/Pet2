@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Pet2.Extensions.Auth;
 using Pet2.Handlers;
 using Pet2.Infrastructure.Data.Postgresql;
@@ -13,12 +14,13 @@ using Pet2.UseCase.Users.Reps;
 using Pet2.UseCase.Users.Validators;
 using Scrutor;
 using Serilog;
+using System.Threading.Tasks;
 
 namespace Pet2
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             ///TODO: сделать бекенд сторону простого интернет-магаза перчаток боксерских с авторизацией(по почте),
             ///ролями(пользователь, админ), возможностью заказа, и задеплоить, системой нотификации по почте.
@@ -168,6 +170,13 @@ namespace Pet2
             });
             app.UseAuthentication();
             app.UseAuthorization();
+
+            if (app.Environment.IsDevelopment())
+            {
+                using var scope = app.Services.CreateScope();
+                using AppWriteDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppWriteDbContext>();
+                dbContext.Database.Migrate();
+            }
 
             app.Run();
         }
